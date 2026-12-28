@@ -1,0 +1,74 @@
+[package]
+name = "claude-acct"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Run several Claude accounts side by side, and choose which settings they share"
+license = "MIT"
+repository = "https://github.com/Ashkan4472/claude-acct"
+keywords = ["claude", "accounts", "settings", "tui"]
+categories = ["command-line-utilities"]
+default-run = "claude-acct"
+
+[features]
+default = ["gui"]
+gui = ["dep:eframe", "dep:egui_extras"]
+
+# The command line and terminal interface; also opens the window with `ui`.
+[[bin]]
+name = "claude-acct"
+path = "src/main.rs"
+
+# The window alone, for the Dock, Start menu and app launchers.
+[[bin]]
+name = "claude-acct-app"
+path = "src/bin/app.rs"
+required-features = ["gui"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4.6", features = ["derive"] }
+eframe = { version = "0.35", optional = true }
+egui_extras = { version = "0.35", optional = true, default-features = false }
+ratatui = "0.30"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[target.'cfg(windows)'.dependencies]
+junction = "2"
+
+[build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+egui_kittest = { version = "0.35", features = ["wgpu", "snapshot"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+tempfile = "3"
+
+[profile.release]
+strip = true
+lto = "thin"
+
+[package.metadata.packager]
+product-name = "Claude Accounts"
+identifier = "io.github.ashkan4472.claude-acct"
+category = "DeveloperTool"
+publisher = "Ashkan Tofangdar"
+copyright = "Copyright (c) 2026 Ashkan Tofangdar"
+homepage = "https://github.com/Ashkan4472/claude-acct"
+license-file = "LICENSE"
+long-description = "Run several Claude accounts side by side, and choose which settings they share. Not affiliated with Anthropic."
+binaries = [{ path = "claude-acct-app", main = true }, { path = "claude-acct" }]
+icons = ["assets/icon.icns", "assets/icon.ico", "assets/icon-32.png", "assets/icon-128.png", "assets/icon-512.png"]
+out-dir = "dist"
+
+[package.metadata.packager.macos]
+minimum-system-version = "11.0"
+# Ad hoc: runs on Apple silicon, but macOS still asks before the first start.
+signing-identity = "-"
+
+[package.metadata.packager.deb]
+section = "utils"
+
+[package.metadata.packager.nsis]
+installer-mode = "currentUser"
