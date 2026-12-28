@@ -1,9 +1,9 @@
 //! The accounts and the shared base on disk.
 //!
-//! `~/.claude-acct/config.json`    the accounts, the default (`~/.claude`) first
-//! `~/.claude-acct/settings.json`  the shared settings
-//! `~/.claude-acct/applied.json`   the shared settings as last applied
-//! `~/.claude-acct/skills/`        skills linked into every account
+//! `~/.clhop/config.json`    the accounts, the default (`~/.claude`) first
+//! `~/.clhop/settings.json`  the shared settings
+//! `~/.clhop/applied.json`   the shared settings as last applied
+//! `~/.clhop/skills/`        skills linked into every account
 
 use crate::settings::{self, Path as Key, Settings};
 use anyhow::{Context, Result, bail, ensure};
@@ -90,7 +90,7 @@ impl Store {
     }
 
     pub fn at(home: PathBuf) -> Result<Self> {
-        let root = home.join(".claude-acct");
+        let root = home.join(".clhop");
         let mut store = Store {
             home,
             root,
@@ -166,7 +166,7 @@ impl Store {
         );
         ensure!(
             !RESERVED.contains(&name),
-            "\"{name}\" is a command of claude-acct"
+            "\"{name}\" is a command of clhop"
         );
         ensure!(
             self.index(name).is_err(),
@@ -416,7 +416,7 @@ impl Store {
                 }
             }
         }
-        bail!("no setting \"{name}\"; `claude-acct settings` lists them")
+        bail!("no setting \"{name}\"; `clhop settings` lists them")
     }
 
     /// A folder as people write it, with `~` for the home folder.
@@ -432,7 +432,7 @@ impl Store {
         self.root.join("run")
     }
 
-    /// Where `claude-acct statusline` keeps the usage of a config folder.
+    /// Where `clhop statusline` keeps the usage of a config folder.
     pub fn usage_file(&self, dir: &Path) -> PathBuf {
         let name = dir
             .to_string_lossy()
@@ -449,7 +449,7 @@ impl Store {
         let mut others = Vec::new();
         for (account, mut mine) in self.accounts.iter().zip(all) {
             match mine.get("statusLine") {
-                Some(line) if line.to_string().contains("claude-acct") => {}
+                Some(line) if line.to_string().contains("clhop") => {}
                 Some(_) => others.push(account.name.clone()),
                 None => {
                     let command = format!("\"{program}\" statusline");
@@ -740,10 +740,10 @@ mod tests {
         let (_tmp, mut store) = setup();
         let work = store.accounts[1].dir.join("settings.json");
         fs::write(&work, r#"{"statusLine": {"command": "mine"}}"#).unwrap();
-        assert_eq!(store.track_usage("/bin/claude-acct").unwrap(), ["work"]);
+        assert_eq!(store.track_usage("/bin/clhop").unwrap(), ["work"]);
         assert!(fs::read_to_string(&work).unwrap().contains("mine"));
         assert!(values(&store, "statusLine.command").1[0].is_some());
-        assert_eq!(store.track_usage("/bin/claude-acct").unwrap(), ["work"]);
+        assert_eq!(store.track_usage("/bin/clhop").unwrap(), ["work"]);
     }
 
     #[test]

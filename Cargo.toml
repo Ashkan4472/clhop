@@ -1,14 +1,14 @@
 [package]
-name = "claude-acct"
+name = "clhop"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.92"
 description = "Run several Claude accounts side by side, and choose which settings they share"
 license = "MIT"
-repository = "https://github.com/Ashkan4472/claude-acct"
+repository = "https://github.com/Ashkan4472/clhop"
 keywords = ["claude", "accounts", "settings", "tui"]
 categories = ["command-line-utilities"]
-default-run = "claude-acct"
+default-run = "clhop"
 
 [features]
 default = ["gui"]
@@ -16,12 +16,12 @@ gui = ["dep:eframe", "dep:egui_extras"]
 
 # The command line and terminal interface; also opens the window with `ui`.
 [[bin]]
-name = "claude-acct"
+name = "clhop"
 path = "src/main.rs"
 
 # The window alone, for the Dock, Start menu and app launchers.
 [[bin]]
-name = "claude-acct-app"
+name = "clhop-app"
 path = "src/bin/app.rs"
 required-features = ["gui"]
 
@@ -50,15 +50,15 @@ strip = true
 lto = "thin"
 
 [package.metadata.packager]
-product-name = "Claude Accounts"
-identifier = "io.github.ashkan4472.claude-acct"
+product-name = "clhop"
+identifier = "io.github.ashkan4472.clhop"
 category = "DeveloperTool"
 publisher = "Ashkan Tofangdar"
 copyright = "Copyright (c) 2026 Ashkan Tofangdar"
-homepage = "https://github.com/Ashkan4472/claude-acct"
+homepage = "https://github.com/Ashkan4472/clhop"
 license-file = "LICENSE"
 long-description = "Run several Claude accounts side by side, and choose which settings they share. Not affiliated with Anthropic."
-binaries = [{ path = "claude-acct-app", main = true }, { path = "claude-acct" }]
+binaries = [{ path = "clhop-app", main = true }, { path = "clhop" }]
 icons = ["assets/icon.icns", "assets/icon.ico", "assets/icon-32.png", "assets/icon-128.png", "assets/icon-512.png"]
 out-dir = "dist"
 

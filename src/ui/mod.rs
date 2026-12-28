@@ -78,8 +78,8 @@ enum Action {
 pub fn run() -> Result<()> {
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../assets/icon-512.png"))?;
     let viewport = ViewportBuilder::default()
-        .with_title("Claude Accounts")
-        .with_app_id("claude-acct")
+        .with_title("clhop")
+        .with_app_id("clhop")
         .with_icon(icon)
         .with_inner_size([1080.0, 720.0])
         .with_min_inner_size([760.0, 480.0]);
@@ -89,7 +89,7 @@ pub fn run() -> Result<()> {
     };
     let opened = match Store::open() {
         Ok(store) => eframe::run_native(
-            "claude-acct",
+            "clhop",
             options,
             Box::new(|cc| {
                 theme::install(&cc.egui_ctx);
@@ -98,8 +98,8 @@ pub fn run() -> Result<()> {
         ),
         // Started from an icon, there is no terminal to show this in.
         Err(e) => {
-            let text = format!("claude-acct cannot start.\n\n{e:#}");
-            eframe::run_ui_native("claude-acct", options, move |ui, _| {
+            let text = format!("clhop cannot start.\n\n{e:#}");
+            eframe::run_ui_native("clhop", options, move |ui, _| {
                 CentralPanel::default().show(ui, |ui| ui.label(&text));
             })
         }
@@ -178,7 +178,7 @@ impl App {
             }
             Action::Shortcut(i) => {
                 let program = launch::cli()
-                    .context("the claude-acct command is not installed next to this window")?;
+                    .context("the clhop command is not installed next to this window")?;
                 format!("Made {}", launch::shortcut(&store.accounts[i], &program)?)
             }
             Action::OwnDesktop(i) => {
@@ -365,7 +365,7 @@ impl App {
             ui.label(RichText::new("No current usage known. It appears after a reply in Claude Code, once tracking is on.").color(p.quiet));
             ui.horizontal(|ui| {
                 ui.label(RichText::new("To turn it on, run").color(p.quiet));
-                let command = "claude-acct track-usage";
+                let command = "clhop track-usage";
                 ui.monospace(command);
                 if ui.button("Copy").clicked() {
                     ui.ctx().copy_text(command.into());

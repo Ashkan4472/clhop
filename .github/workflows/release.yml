@@ -1,3 +1,4 @@
+# macOS is built on a Mac with release-macos.sh.
 name: Release
 on:
   push:
@@ -12,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, target: aarch64-apple-darwin, formats: dmg }
-          - { os: macos-latest, target: x86_64-apple-darwin, formats: dmg }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, formats: nsis }
           # The oldest supported Ubuntu, so that the result also runs on newer ones.
           - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, formats: "deb,appimage" }
@@ -49,7 +48,6 @@ jobs:
           name: ${{ matrix.target }}
           if-no-files-found: error
           path: |
-            dist/*.dmg
             dist/*.exe
             dist/*.deb
             dist/*.AppImage
@@ -62,7 +60,7 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
+      # A draft: release-macos.sh adds the macOS installers and publishes it.
+      - run: gh release create --draft "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

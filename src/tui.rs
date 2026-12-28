@@ -256,7 +256,7 @@ impl<'a> App<'a> {
         };
         frame.render_widget(
             Line::from(vec![
-                " claude-acct  ".bold(),
+                " clhop  ".bold(),
                 tab(Tab::Accounts, " Accounts "),
                 " ".into(),
                 tab(Tab::Settings, " Settings "),

@@ -1,5 +1,5 @@
 //! Usage tracking. Claude Code gives every status line command the usage numbers
-//! of the account; `claude-acct statusline` keeps them, and calls no API.
+//! of the account; `clhop statusline` keeps them, and calls no API.
 
 use crate::launch::command;
 use crate::store::{Store, write_json};
@@ -87,7 +87,7 @@ pub fn run(store: &Store, wrapped: &[String]) -> Result<()> {
         }
         // The status line matters more than the numbers.
         Err(e) => {
-            eprintln!("claude-acct: usage not saved: {e:#}");
+            eprintln!("clhop: usage not saved: {e:#}");
             Map::new()
         }
     };

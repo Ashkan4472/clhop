@@ -104,10 +104,7 @@ pub fn code_in_terminal(account: &Account, is_default: bool, scratch: &Path) -> 
             return Ok(());
         }
     }
-    bail!(
-        "no terminal found; run `claude-acct {}` in yours",
-        account.name
-    )
+    bail!("no terminal found; run `clhop {}` in yours", account.name)
 }
 
 /// One word for a POSIX shell.
@@ -222,7 +219,7 @@ pub fn shortcut(account: &Account, program: &Path) -> Result<String> {
         home.join(menu).join(format!("{title}.lnk"))
     } else {
         home.join(".local/share/applications")
-            .join(format!("claude-acct-{}.desktop", account.name))
+            .join(format!("clhop-{}.desktop", account.name))
     };
     ensure!(!file.exists(), "{} already exists", file.display());
     std::fs::create_dir_all(file.parent().context("no folder")?)?;
@@ -263,7 +260,7 @@ pub fn shortcut(account: &Account, program: &Path) -> Result<String> {
 /// The command line program, also when the window is running. `None` when the
 /// window was installed without it.
 pub fn cli() -> Option<PathBuf> {
-    let name = format!("claude-acct{}", std::env::consts::EXE_SUFFIX);
+    let name = format!("clhop{}", std::env::consts::EXE_SUFFIX);
     let file = std::env::current_exe().ok()?.with_file_name(name);
     file.is_file().then_some(file)
 }

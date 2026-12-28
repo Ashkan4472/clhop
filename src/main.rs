@@ -1,12 +1,12 @@
 use anyhow::{Result, ensure};
 use clap::{Parser, Subcommand};
-use claude_acct::store::Store;
-use claude_acct::{launch, settings, statusline, tui};
+use clhop::store::Store;
+use clhop::{launch, settings, statusline, tui};
 use std::path::PathBuf;
 
 /// Run several Claude accounts side by side, and choose which settings they share.
 ///
-/// `claude-acct <ACCOUNT> [args...]` starts Claude Code with that account; the
+/// `clhop <ACCOUNT> [args...]` starts Claude Code with that account; the
 /// arguments go to `claude`. Without a command, shows the accounts.
 #[derive(Parser)]
 #[command(version, args_conflicts_with_subcommands = true)]
@@ -72,7 +72,7 @@ enum Cmd {
 
 fn main() {
     if let Err(e) = run(Cli::parse()) {
-        eprintln!("claude-acct: {e:#}");
+        eprintln!("clhop: {e:#}");
         std::process::exit(1);
     }
 }
@@ -87,11 +87,11 @@ fn run(cli: Cli) -> Result<()> {
             }
         }
         #[cfg(feature = "gui")]
-        Cmd::Ui => claude_acct::ui::run()?,
+        Cmd::Ui => clhop::ui::run()?,
         Cmd::Add { name, dir } => {
             store.add(&name, dir)?;
             sync(&mut store);
-            println!("Added. Run `claude-acct {name}` to start Claude Code and sign in.");
+            println!("Added. Run `clhop {name}` to start Claude Code and sign in.");
         }
         Cmd::Remove { name } => {
             let dir = store.remove(&name)?;
@@ -146,7 +146,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Account(args) => {
             ensure!(
                 store.index(&args[0]).is_ok(),
-                "no command or account \"{}\"; see `claude-acct --help`",
+                "no command or account \"{}\"; see `clhop --help`",
                 args[0]
             );
             start(&mut store, &args[0], &args[1..])?;
@@ -165,7 +165,7 @@ fn start(store: &mut Store, name: &str, args: &[String]) -> Result<()> {
 fn sync(store: &mut Store) {
     match store.sync() {
         Ok(log) => log.iter().for_each(|l| eprintln!("{l}")),
-        Err(e) => eprintln!("claude-acct: shared settings not applied: {e:#}"),
+        Err(e) => eprintln!("clhop: shared settings not applied: {e:#}"),
     }
 }
 
@@ -223,7 +223,7 @@ mod tests {
         Cli::command().debug_assert();
         for c in Cli::command().get_subcommands() {
             assert!(
-                claude_acct::store::RESERVED.contains(&c.get_name()),
+                clhop::store::RESERVED.contains(&c.get_name()),
                 "{}",
                 c.get_name()
             );
@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     fn flags_after_an_account_go_to_claude() {
-        let cli = Cli::try_parse_from(["claude-acct", "work", "--resume", "-p", "hi"]).unwrap();
+        let cli = Cli::try_parse_from(["clhop", "work", "--resume", "-p", "hi"]).unwrap();
         let Some(Cmd::Account(args)) = cli.command else {
             panic!()
         };
