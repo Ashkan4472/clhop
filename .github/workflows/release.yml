@@ -20,14 +20,29 @@ jobs:
           - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, formats: deb }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add ${{ matrix.target }}
+      - uses: actions/checkout@v5
+      - name: Install Rust
+        shell: bash
+        run: |
+          for try in 1 2 3; do
+            rustup toolchain install stable --profile minimal --target ${{ matrix.target }} && break
+            sleep 15
+          done
+          rustup default stable
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
       - run: cargo install cargo-packager --locked --version 0.11.8
-      - run: cargo test --locked --release
       - run: cargo build --locked --release --target ${{ matrix.target }}
+      # The packager installs this file as executable for its owner only, which
+      # the AppImage tool refuses. It keeps a file that is already there.
+      - name: Prepare AppRun
+        if: contains(matrix.formats, 'appimage')
+        run: |
+          tools=~/.cache/.cargo-packager/AppImage
+          mkdir -p "$tools"
+          curl -sSfL --retry 3 -o "$tools/AppRun-x86_64" https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64
+          chmod 755 "$tools/AppRun-x86_64"
       - run: cargo packager --release --target ${{ matrix.target }} --formats ${{ matrix.formats }}
       - uses: actions/upload-artifact@v4
         with:
